@@ -1,6 +1,7 @@
 const express = require('express');
 const { Server } = require('socket.io');
 const { createServer } = require('node:http');
+const { messageHandlers } = require('./controllers/handlers.controller');
 
 const app = express();
 const server = createServer(app);
@@ -13,16 +14,7 @@ app.get('/ping', (req, res) => {
 });
 
 io.on('connection', (socket) => {
-  console.log(socket.id);
-  io.emit('newMessage', 'Hi hello');
-  console.log('message sent');
-
-  socket.on('reply', (data, callback) => {
-    callback({
-      status: 'success',
-      content: data,
-    });
-  });
+  messageHandlers(socket);
 });
 
 server.listen(4005, () => {
