@@ -23,3 +23,8 @@ subClient.on('error', () => {
     `Publisher Error occured at ${Number(EnvConfiguration.REDIS_PORT)}`
   );
 });
+
+export const redisConfiguration = {
+  PubClient: pubClient,
+  SubClient: subClient,
+};
