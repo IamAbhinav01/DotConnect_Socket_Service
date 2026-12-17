@@ -1,4 +1,4 @@
-import { publishMessage } from '../services/publisher.services';
+import { publishMessage } from '../services/publisher.services.js';
 
 export function registerHandlers(socket) {
   console.log(`connted : ${socket.id}`);

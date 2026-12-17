@@ -1,8 +1,8 @@
-import { appSub } from '../config/redis.config';
-import { InvalidRequest } from '../errors/customErrors.error';
-import { MESSAGE_CHANNEL } from './publisher.services';
+import { appSub } from '../config/redis.config.js';
+import { InvalidRequest } from '../errors/customErrors.error.js';
+import { MESSAGE_CHANNEL } from './publisher.services.js';
 
-async function startSubscriber(io) {
+export async function startSubscriber(io) {
   await appSub.subscribe(MESSAGE_CHANNEL);
   console.log(`[Subscriber] listening on Redis channel "${MESSAGE_CHANNEL}"`);
 

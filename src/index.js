@@ -1,29 +1,39 @@
 import express from 'express';
 import { Server } from 'socket.io';
 import { createServer } from 'node:http';
-import { messageHandlers } from './controllers/handlers.controller.js';
 import { EnvConfiguration } from './config/index.js';
 import { createAdapter } from '@socket.io/redis-adapter';
-import { redisConfiguration } from './config/redis.config.js';
+import { adapterPub, adapterSub } from './config/redis.config.js';
+import { startSubscriber } from './services/subscriber.services.js';
+import { registerHandlers } from './controllers/handlers.controller.js';
 
 const app = express();
 const server = createServer(app);
-export const io = new Server(server);
-
-io.adapter(
-  createAdapter(redisConfiguration.PubClient, redisConfiguration.SubClient)
-);
-
-app.get('/ping', (req, res) => {
-  return res.status(200).json({
-    data: 'Hi Pong!',
-  });
+const io = new Server(server, {
+  cors: { origin: '*' },
 });
 
-io.on('connection', (socket) => {
-  messageHandlers(socket);
-});
+app.get('/ping', (_req, res) => res.json({ ok: true }));
 
-server.listen(EnvConfiguration.PORT, () => {
-  console.log(`server running at http://localhost:${EnvConfiguration.PORT}`);
-});
+async function start() {
+  try {
+    io.adapter(createAdapter(adapterPub, adapterSub));
+    io.on('connection', (socket) => {
+      console.log(`[Socket] connected: ${socket.id}`);
+      registerHandlers(socket);
+    });
+
+    await startSubscriber(io);
+
+    server.listen(EnvConfiguration.PORT, () => {
+      console.log(
+        `server running at http://localhost:${EnvConfiguration.PORT}`
+      );
+    });
+  } catch (err) {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  }
+}
+
+start();

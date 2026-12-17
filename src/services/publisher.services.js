@@ -1,4 +1,4 @@
-import { appPub } from '../config/redis.config';
+import { appPub } from '../config/redis.config.js';
 
 export const MESSAGE_CHANNEL = 'message';
 
