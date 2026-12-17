@@ -1,13 +1,23 @@
-import { io } from '..';
-import { redisConfiguration } from '../config/redis.config';
+import { appSub } from '../config/redis.config';
 import { InvalidRequest } from '../errors/customErrors.error';
+import { MESSAGE_CHANNEL } from './publisher.services';
 
-const subscriber = redisConfiguration.SubClient;
-subscriber.subscribe('message', async (channel, msg) => {
-  if (!channel) {
-    throw new InvalidRequest('Invalid Channel');
-  }
-  const message = JSON.parse(msg);
-  io.to('room-101').emit('welcome', message);
-  console.log('Fetched the info from publisher');
-});
+async function startSubscriber(io) {
+  await appSub.subscribe(MESSAGE_CHANNEL);
+  console.log(`[Subscriber] listening on Redis channel "${MESSAGE_CHANNEL}"`);
+
+  appSub.on('message', (channel, raw) => {
+    if (channel != MESSAGE_CHANNEL) {
+      throw new InvalidRequest('Invalid Channel');
+    }
+    try {
+      const payload = JSON.parse(raw);
+      if (!payload?.roomId) {
+        throw new InvalidRequest('Incorrect payoad');
+      }
+      io.to(payload.roomId).emit('welcome', payload);
+    } catch (err) {
+      throw new InvalidRequest(err);
+    }
+  });
+}

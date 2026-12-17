@@ -4,5 +4,5 @@ dotenv.config();
 export const EnvConfiguration = {
   PORT: Number(process.env.PORT ?? 4005),
   REDIS_HOST: process.env.REDIS_HOST,
-  REDIS_PORT: process.env.REDIS_PORT,
+  REDIS_PORT: Number(process.env.REDIS_PORT),
 };

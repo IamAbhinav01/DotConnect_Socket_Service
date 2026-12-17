@@ -1,13 +1,11 @@
-import { redisConfiguration } from '../config/redis.config';
+import { appPub } from '../config/redis.config';
 
-const publisher = redisConfiguration.PubClient;
+export const MESSAGE_CHANNEL = 'message';
 
-setInterval(() => {
-  const payload = {
-    content: 'Hi,Abhinav !',
-    timeStamp: Date.now(),
-  };
-
-  publisher.emit('welcome', JSON.stringify(payload));
-  console.log(`published payload : ${payload}`);
-}, 2000);
+export async function publishMessage(payload) {
+  const recievers = await appPub.publish(
+    MESSAGE_CHANNEL,
+    JSON.stringify(payload)
+  );
+  return recievers;
+}
