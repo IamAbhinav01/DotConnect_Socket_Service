@@ -1,4 +1,4 @@
-const messageHandlers = (socket) => {
+export const messageHandlers = (socket) => {
   console.log(socket.id);
 
   socket.on('reply', (data, callback) => {
@@ -8,4 +8,3 @@ const messageHandlers = (socket) => {
     });
   });
 };
-module.exports = { messageHandlers };

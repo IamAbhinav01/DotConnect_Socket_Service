@@ -1,7 +1,8 @@
-const express = require('express');
-const { Server } = require('socket.io');
-const { createServer } = require('node:http');
-const { messageHandlers } = require('./controllers/handlers.controller');
+import express from 'express';
+import { Server } from 'socket.io';
+import { createServer } from 'node:http';
+import { messageHandlers } from './controllers/handlers.controller.js';
+import { EnvConfiguration } from './config/index.js';
 
 const app = express();
 const server = createServer(app);
@@ -17,6 +18,6 @@ io.on('connection', (socket) => {
   messageHandlers(socket);
 });
 
-server.listen(4005, () => {
-  console.log('server running at http://localhost:4005');
+server.listen(EnvConfiguration.PORT, () => {
+  console.log(`server running at http://localhost:${EnvConfiguration.PORT}`);
 });
