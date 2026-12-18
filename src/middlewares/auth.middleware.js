@@ -10,19 +10,13 @@ import {
 } from '../errors/customErrors.error';
 import jwt from 'jsonwebtoken';
 
-function parseJWTCookie(cookieHeader) {
-  return cookieHeader
+export function socketAuthMiddleware(socket, next) {
+  const rawCookie = socket.handshake.headers.cookie || '';
+  const token = rawCookie
     .split(';')
     .map((c) => c.trim())
     .find((c) => c.startsWith('jwt='))
     ?.slice(4);
-}
-
-export function socketAuthMiddleware(socket, next) {
-  const token =
-    parseJWTCookie(socket.handshake.headers.cookie) ||
-    socket.handshake.auth?.token;
-
   if (!token) {
     return next(new UnAuthorisedRequest('Unauthorized: jwt cookie missing'));
   }

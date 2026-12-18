@@ -1,32 +1,52 @@
 import { publishMessage } from '../services/publisher.services.js';
 
 export function registerHandlers(socket) {
-  console.log(`connted : ${socket.id}`);
+  const { userId } = socket.data;
+  socket.join(`user:${userId}`);
 
-  socket.on('join_room', async (roomId, ack) => {
-    if (typeof roomId !== 'string' || !roomId.trim()) {
-      ack?.({ ok: false, error: 'roomId is required' });
-      return;
-    }
-    await socket.join(roomId.trim());
-    ack?.({ ok: true, roomId: roomId.trim() });
-  });
-
-  socket.on('send_message', async (payload, ack) => {
-    if (!payload?.text || !payload?.roomId) {
-      ack?.({ ok: false, error: 'roomId and text are required' });
+  socket.on('channel:join', async ({ slug, channelId }, ack) => {
+    if (!slug || !channelId) {
+      ack?.({ ok: false, error: 'slug and channelId are required' });
       return;
     }
     try {
-      const count = await publishMessage({
-        roomId: payload.roomId,
-        text: payload.text,
-        sender: socket.id,
-        sentAt: new Date().toISOString(),
-      });
-      ack?.({ ok: true, subscribers: count });
-    } catch (err) {
-      ack?.({ ok: false, error: err.message });
+      const token = jwt.sign(
+        { userId, role: 'user' },
+        EnvConfiguration.INTERNAL_SECRET,
+        { expiresIn: '1m' }
+      );
+      const resp = await fetch(
+        `${EnvConfiguration.BACKEND_GO_SERVICE}/workspace/${encodeURIComponent(slug)}/channels/${encodeURIComponent(channelId)}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!resp.ok) {
+        ack?.({ ok: false, error: 'Forbidden' });
+        return;
+      }
+      await socket.join(`channel:${channelId}`);
+      ack?.({ ok: true });
+    } catch {
+      ack?.({ ok: false, error: 'Failed to verify channel access' });
+    }
+  });
+
+  socket.on('channel:leave', async ({ channelId }) => {
+    if (channelId) await socket.leave(`channel:${channelId}`);
+  });
+
+  socket.on('typing:start', ({ channelId }) => {
+    if (channelId) {
+      socket
+        .to(`channel:${channelId}`)
+        .emit('user:typing', { channelId, userId, isTyping: true });
+    }
+  });
+
+  socket.on('typing:stop', ({ channelId }) => {
+    if (channelId) {
+      socket
+        .to(`channel:${channelId}`)
+        .emit('user:typing', { channelId, userId, isTyping: false });
     }
   });
 }
