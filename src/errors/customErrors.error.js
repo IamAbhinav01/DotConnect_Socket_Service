@@ -17,3 +17,13 @@ export class InvalidRequest extends ApplicationError {
     );
   }
 }
+
+export class UnAuthorisedRequest extends ApplicationError {
+  constructor(message) {
+    super(
+      'UnAuthorisedRequest',
+      StatusCodes.UNAUTHORIZED,
+      'The request should be Authorized'
+    );
+  }
+}
